@@ -1,0 +1,12 @@
+# config
+db_creds/
+
+# IDE
+**/.vscode
+
+# Media file/folder
+**/media
+*.jpg
+*.png
+*.csv
+*.xlsx

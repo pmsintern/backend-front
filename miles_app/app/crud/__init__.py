@@ -1,0 +1,2 @@
+from .crud_deal_allocation import category, strategy, custodian, family, client_account, broker, deal_file, trade_file, \
+                                    scripisin, brokeruniquebrokerage, scripisinbrokeruniquebrokerage

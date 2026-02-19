@@ -1,0 +1,362 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Miles Reconciliation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+body { font-family: Arial, sans-serif; background: #f2f2f2; margin:0; }
+.container { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
+header { background: #f3740c; color: white; padding: 15px 30px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
+.form-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.1); width: 400px; text-align: center; }
+input[type="file"], input[type="text"] { margin-top: 5px; width: 100%; padding: 5px; }
+button { margin-top: 15px; padding: 10px 20px; background: #f3740c; color: white; border: none; border-radius: 5px; cursor: pointer; }
+button:hover { background: #d85f05; }
+#message { margin-top: 15px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Miles Reconciliation - Deal Allocation</h1>
+    </header>
+
+    <section class="form-card">
+        <h2>Merge Files & Download Report</h2>
+
+        <div>
+            <label>Deal File:</label>
+            <input type="file" id="dealFile" required>
+        </div>
+        <div>
+            <label>Trade File:</label>
+            <input type="file" id="tradeFile" required>
+        </div>
+        <button id="mergeBtn">Merge Files</button>
+
+        Download Merged File button will appear dynamically -->
+        <!-- <button id="downloadMergedBtn" style="display:none;">Download Merged File</button>
+
+        <div style="margin-top:20px;">
+            <label>Query Date:</label>
+            <input type="text" id="queryDate" required>
+        </div>
+        <button id="downloadBtn">Download Report</button>
+
+        <p id="message"></p>
+    </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dealFileInput = document.getElementById("dealFile");
+    const tradeFileInput = document.getElementById("tradeFile");
+    const queryDateInput = document.getElementById("queryDate");
+    const mergeBtn = document.getElementById("mergeBtn");
+    const downloadMergedBtn = document.getElementById("downloadMergedBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const message = document.getElementById("message");
+
+    flatpickr("#queryDate", {
+        dateFormat: "Y-m-d",
+        defaultDate: "2026-02-13",
+        altInput: true,
+        altFormat: "Y-m-d",
+        allowInput: true
+    });
+
+    let mergedBlob = null; // store merged file temporarily
+    let filesMerged = false;
+
+    // Merge files
+    mergeBtn.addEventListener("click", async () => {
+        const dealFile = dealFileInput.files[0];
+        const tradeFile = tradeFileInput.files[0];
+
+        if (!dealFile || !tradeFile) {
+            message.innerText = "Please select both files to merge.";
+            return;
+        }
+
+        message.innerText = "Merging files...";
+
+        const formData = new FormData();
+        formData.append("deal_file", dealFile);
+        formData.append("trade_file", tradeFile);
+
+        try {
+            const response = await fetch(
+                "http://192.168.70.82/api/v1/miles/deal_allocation/deal_report", // POST endpoint
+                { method: "POST", body: formData }
+            );
+
+            if (!response.ok) {
+                const errText = await response.text();
+                throw new Error(errText || "Merge failed");
+            }
+
+            // Get merged file as blob
+            mergedBlob = await response.blob();
+            filesMerged = true;
+            downloadMergedBtn.style.display = "inline-block"; // show download button
+            message.innerText = "Files merged successfully! You can now download the merged file or choose a date to download the report.";
+
+        } catch (error) {
+            console.error(error);
+            message.innerText = "Error: " + error.message;
+        }
+    });
+
+    // Download merged file
+    downloadMergedBtn.addEventListener("click", () => {
+        if (!mergedBlob) {
+            message.innerText = "No merged file available.";
+            return;
+        }
+
+        const url = window.URL.createObjectURL(mergedBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Merged_File.xlsx";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    });
+
+    // Download report by query date
+    downloadBtn.addEventListener("click", async () => {
+        const queryDate = queryDateInput.value;
+
+        if (!filesMerged) {
+            message.innerText = "Please merge files first!";
+            return;
+        }
+        if (!queryDate) {
+            message.innerText = "Please select a query date.";
+            return;
+        }
+
+        message.innerText = `Fetching report for ${queryDate}...`;
+
+
+        fetch("http://192.168.70.82/api/v1/miles/deal_allocation/deal_report?query_date=2026-02-13", {method: "GET",redirect: "follow"})
+        .then((response) => response.text())
+        .then((result) => console.log(result))
+        .catch((error) => console.error(error));
+
+        try {
+            const response = await fetch(
+                `http://192.168.70.82/api/v1/miles/deal_allocation/deal_report?query_date=${queryDate}`,
+                { method: "GET" }
+            );
+
+            if (!response.ok) {
+                const errText = await response.text();
+                throw new Error(errText || "Download failed");
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Deal_Report_${queryDate}.xlsx`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            message.innerText = `Report for ${queryDate} downloaded successfully!`;
+
+        } catch (error) {
+            console.error(error);
+            message.innerText = "Error: " + error.message;
+        }
+    });
+
+});
+</script>
+
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Miles Reconciliation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+body { font-family: Arial, sans-serif; background: #f2f2f2; margin:0; }
+.container { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
+header { background: #f3740c; color: white; padding: 15px 30px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
+.form-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.1); width: 400px; text-align: center; }
+input[type="file"], input[type="text"] { margin-top: 5px; width: 100%; padding: 5px; }
+button { margin-top: 15px; padding: 10px 20px; background: #f3740c; color: white; border: none; border-radius: 5px; cursor: pointer; }
+button:hover { background: #d85f05; }
+#message { margin-top: 15px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Miles Reconciliation - Deal Allocation</h1>
+    </header>
+
+    <section class="form-card">
+        <h2>Merge Files & Download Report</h2>
+
+        <div>
+            <label>Deal File:</label>
+            <input type="file" id="dealFile" required>
+        </div>
+        <div>
+            <label>Trade File:</label>
+            <input type="file" id="tradeFile" required>
+        </div>
+        <button id="mergeBtn">Merge Files</button>
+
+        <button id="downloadMergedBtn" style="display:none;">Download Merged File</button>
+
+        <div style="margin-top:20px;">
+            <label>Query Date:</label>
+            <input type="text" id="queryDate" required>
+        </div>
+        <button id="downloadBtn">Download Report</button>
+
+        <p id="message"></p>
+    </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dealFileInput = document.getElementById("dealFile");
+    const tradeFileInput = document.getElementById("tradeFile");
+    const queryDateInput = document.getElementById("queryDate");
+    const mergeBtn = document.getElementById("mergeBtn");
+    const downloadMergedBtn = document.getElementById("downloadMergedBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const message = document.getElementById("message");
+
+    flatpickr("#queryDate", {
+        dateFormat: "Y-m-d",
+        altInput: true,
+        altFormat: "Y-m-d",
+        allowInput: true
+    });
+
+    let mergedBlob = null;
+    let filesMerged = false;
+
+    // ✅ Merge Files
+    mergeBtn.addEventListener("click", async () => {
+        const dealFile = dealFileInput.files[0];
+        const tradeFile = tradeFileInput.files[0];
+
+        if (!dealFile || !tradeFile) {
+            message.innerText = "Please select both files to merge.";
+            return;
+        }
+
+        message.innerText = "Merging files...";
+
+        const formData = new FormData();
+        formData.append("deal_file", dealFile);
+        formData.append("trade_file", tradeFile);
+
+        try {
+            const response = await fetch(
+                "/api/v1/miles/deal_allocation/deal_report",
+                { method: "POST", body: formData }
+            );
+
+            if (!response.ok) {
+                const errText = await response.text();
+                throw new Error(errText || "Merge failed");
+            }
+
+            mergedBlob = await response.blob();
+            filesMerged = true;
+            downloadMergedBtn.style.display = "inline-block";
+            message.innerText = "Files merged successfully!";
+
+        } catch (error) {
+            message.innerText = "Error: " + error.message;
+        }
+    });
+
+    // ✅ Download merged file
+    downloadMergedBtn.addEventListener("click", () => {
+        if (!mergedBlob) {
+            message.innerText = "No merged file available.";
+            return;
+        }
+
+        const url = window.URL.createObjectURL(mergedBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Merged_File.xlsx";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    });
+
+    // ✅ Download report by date
+    downloadBtn.addEventListener("click", async () => {
+        const queryDate = queryDateInput.value;
+
+        if (!filesMerged) {
+            message.innerText = "Please merge files first!";
+            return;
+        }
+
+        if (!queryDate) {
+            message.innerText = "Please select a query date.";
+            return;
+        }
+
+        message.innerText = `Fetching report for ${queryDate}...`;
+
+        try {
+            const response = await fetch(
+                `/api/v1/miles/deal_allocation/deal_report?query_date=${queryDate}`,
+                { method: "GET" }
+            );
+
+            if (!response.ok) {
+                const errText = await response.text();
+                throw new Error(errText || "Download failed");
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Deal_Report_${queryDate}.xlsx`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            message.innerText = "Report downloaded successfully!";
+
+        } catch (error) {
+            message.innerText = "Error: " + error.message;
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>
+
+
+
+
+

@@ -1,0 +1,7 @@
+**/.env
+**/__pycache__/
+**/alembic/versions/
+app/files/*
+
+# exception to the rule
+app/files/!.keepit

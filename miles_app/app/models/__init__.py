@@ -1,0 +1,2 @@
+from .deal_allocation import Category, Strategy, Custodian, Family, ClientAccount, Broker, DealFile, TradeFile, ScripIsin, \
+                            BrokerUniqueBrokerage, ScripIsinBrokerUniqueBrokerage
